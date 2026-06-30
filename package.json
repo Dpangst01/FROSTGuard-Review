@@ -1,0 +1,16 @@
+{
+  "name": "frostguard",
+  "version": "0.1.0",
+  "description": "Lightweight WebAssembly application for FROST signing operations",
+  "main": "index.js",
+  "scripts": {
+    "build": "wasm-pack build --target web --out-dir pkg",
+    "dev": "wasm-pack build --target web --out-dir pkg --dev",
+    "serve": "python -m http.server 8080",
+    "test": "wasm-pack test --headless --firefox"
+  },
+  "devDependencies": {
+    "wasm-pack": "^0.12.1"
+  },
+  "dependencies": {}
+}

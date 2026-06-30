@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FROSTGuard - Threshold Signature Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .loading {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .copy-btn {
+            background: #6c757d;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 FROSTGuard</h1>
+            <p class="subtitle">Client-side WebAssembly FROST Threshold Signing</p>
+        </header>
+
+        <div id="status" class="status hidden"></div>
+
+        <div class="grid">
+            <div class="card">
+                <h2 class="section-title">Key Generation</h2>
+                <button onclick="generateKeypair()">Generate New Keypair</button>
+                <div id="keypair-result" class="result hidden"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">FROST Signer Setup</h2>
+                <div class="form-group">
+                    <label for="secret-share">Secret Share (hex):</label>
+                    <textarea id="secret-share" placeholder="Enter your secret share..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="public-key">Public Key (hex):</label>
+                    <input type="text" id="public-key" placeholder="Enter group public key...">
+                </div>
+                <div class="form-group">
+                    <label for="verifier-set">Verifier Set (hex, one per line):</label>
+                    <textarea id="verifier-set" placeholder="Enter verifier public keys, one per line..."></textarea>
+                </div>
+                <button onclick="initializeSigner()">Initialize Signer</button>
+                <div id="signer-status" class="result hidden"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">Create Signature</h2>
+            <div class="form-group">
+                <label for="message">Message to Sign:</label>
+                <textarea id="message" placeholder="Enter message to sign..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="signer-id">Signer ID:</label>
+                <input type="number" id="signer-id" placeholder="Enter your signer ID (1, 2, 3, ...)" min="1">
+            </div>
+            <button onclick="generateNonce()">Generate Nonce</button>
+            <button onclick="createSignatureShare()">Create Signature Share</button>
+            <div id="nonce-result" class="result hidden"></div>
+            <div id="signature-result" class="result hidden"></div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">Aggregate Signatures</h2>
+            <div class="form-group">
+                <label for="signature-shares">Signature Shares (JSON):</label>
+                <textarea id="signature-shares" placeholder='[{"signer_id": 1, "share": "..."}, {"signer_id": 2, "share": "..."}]'></textarea>
+            </div>
+            <div class="form-group">
+                <label for="commitments">Commitments (JSON):</label>
+                <textarea id="commitments" placeholder='[{"value": "..."}]'></textarea>
+            </div>
+            <button onclick="aggregateSignatures()">Aggregate Signatures</button>
+            <div id="aggregated-result" class="result hidden"></div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">Verify Signature</h2>
+            <div class="form-group">
+                <label for="verify-public-key">Public Key (hex):</label>
+                <input type="text" id="verify-public-key" placeholder="Enter public key...">
+            </div>
+            <div class="form-group">
+                <label for="verify-message">Message:</label>
+                <textarea id="verify-message" placeholder="Enter original message..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="verify-signature">Signature (hex):</label>
+                <input type="text" id="verify-signature" placeholder="Enter signature...">
+            </div>
+            <button onclick="verifySignature()">Verify</button>
+            <div id="verify-result" class="result hidden"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import init, { FROSTSigner, NoncePair, generate_keypair, verify_signature } from './pkg/frostguard.js';
+
+        let frostSigner = null;
+        let currentNonce = null;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            showStatus('Loading FROSTGuard WebAssembly module...', 'loading');
+            try {
+                await init();
+                showStatus('FROSTGuard loaded successfully!', 'success');
+                setTimeout(() => hideStatus(), 2000);
+            } catch (error) {
+                showStatus(`Failed to load FROSTGuard: ${error.message}`, 'error');
+            }
+        });
+
+        window.generateKeypair = function() {
+            try {
+                const keypair = generate_keypair();
+                const result = document.getElementById('keypair-result');
+                result.innerHTML = `
+                    <strong>Secret Key:</strong> ${keypair.secret}<br>
+                    <strong>Public Key:</strong> ${keypair.public}
+                    <button class="copy-btn" onclick="copyToClipboard('${keypair.secret}')">Copy Secret</button>
+                    <button class="copy-btn" onclick="copyToClipboard('${keypair.public}')">Copy Public</button>
+                `;
+                result.classList.remove('hidden');
+                result.classList.add('success');
+            } catch (error) {
+                showResult('keypair-result', `Error: ${error.message}`, 'error');
+            }
+        };
+
+        window.initializeSigner = function() {
+            try {
+                const secretShare = document.getElementById('secret-share').value.trim();
+                const publicKey = document.getElementById('public-key').value.trim();
+                const verifierSetText = document.getElementById('verifier-set').value.trim();
+
+                if (!secretShare || !publicKey || !verifierSetText) {
+                    throw new Error('All fields are required');
+                }
+
+                const verifierSet = verifierSetText.split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line.length > 0);
+
+                frostSigner = new FROSTSigner(secretShare, publicKey, verifierSet);
+                
+                showResult('signer-status', 'FROST Signer initialized successfully!', 'success');
+            } catch (error) {
+                showResult('signer-status', `Error: ${error.message}`, 'error');
+            }
+        };
+
+        window.generateNonce = function() {
+            try {
+                currentNonce = new NoncePair();
+                const result = document.getElementById('nonce-result');
+                result.innerHTML = `
+                    <strong>Nonce Secret:</strong> ${currentNonce.secret}<br>
+                    <strong>Commitment:</strong> ${Array.from(currentNonce.commitment.value()).map(b => b.toString(16).padStart(2, '0')).join('')}
+                    <button class="copy-btn" onclick="copyToClipboard('${currentNonce.secret}')">Copy Secret</button>
+                `;
+                result.classList.remove('hidden');
+                result.classList.add('success');
+            } catch (error) {
+                showResult('nonce-result', `Error: ${error.message}`, 'error');
+            }
+        };
+
+        window.createSignatureShare = function() {
+            try {
+                if (!frostSigner) {
+                    throw new Error('Please initialize the signer first');
+                }
+
+                if (!currentNonce) {
+                    throw new Error('Please generate a nonce first');
+                }
+
+                const message = document.getElementById('message').value;
+                const signerId = parseInt(document.getElementById('signer-id').value);
+
+                if (!message || !signerId) {
+                    throw new Error('Message and signer ID are required');
+                }
+
+                const messageBytes = new TextEncoder().encode(message);
+                const signatureShare = frostSigner.sign(messageBytes, signerId, currentNonce);
+
+                const result = document.getElementById('signature-result');
+                result.innerHTML = `
+                    <strong>Signature Share:</strong><br>
+                    <pre>${JSON.stringify({
+                        signer_id: signatureShare.signer_id,
+                        share: signatureShare.share
+                    }, null, 2)}</pre>
+                    <button class="copy-btn" onclick="copyToClipboard('${JSON.stringify({signer_id: signatureShare.signer_id, share: signatureShare.share})}')">Copy JSON</button>
+                `;
+                result.classList.remove('hidden');
+                result.classList.add('success');
+            } catch (error) {
+                showResult('signature-result', `Error: ${error.message}`, 'error');
+            }
+        };
+
+        window.aggregateSignatures = function() {
+            try {
+                if (!frostSigner) {
+                    throw new Error('Please initialize the signer first');
+                }
+
+                const sharesText = document.getElementById('signature-shares').value.trim();
+                const commitmentsText = document.getElementById('commitments').value.trim();
+
+                if (!sharesText || !commitmentsText) {
+                    throw new Error('Both signature shares and commitments are required');
+                }
+
+                const signatureShares = JSON.parse(sharesText);
+                const commitments = JSON.parse(commitmentsText);
+
+                const aggregatedSignature = frostSigner.aggregate_signature(signatureShares, commitments);
+
+                showResult('aggregated-result', `Aggregated Signature: ${aggregatedSignature}`, 'success');
+            } catch (error) {
+                showResult('aggregated-result', `Error: ${error.message}`, 'error');
+            }
+        };
+
+        window.verifySignature = function() {
+            try {
+                const publicKey = document.getElementById('verify-public-key').value.trim();
+                const message = document.getElementById('verify-message').value;
+                const signature = document.getElementById('verify-signature').value.trim();
+
+                if (!publicKey || !message || !signature) {
+                    throw new Error('All fields are required');
+                }
+
+                const messageBytes = new TextEncoder().encode(message);
+                const isValid = verify_signature(publicKey, messageBytes, signature);
+
+                const resultClass = isValid ? 'success' : 'error';
+                const resultText = isValid ? 'Signature is VALID!' : 'Signature is INVALID!';
+                
+                showResult('verify-result', resultText, resultClass);
+            } catch (error) {
+                showResult('verify-result', `Error: ${error.message}`, 'error');
+            }
+        };
+
+        window.copyToClipboard = function(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showStatus('Copied to clipboard!', 'success');
+                setTimeout(() => hideStatus(), 1500);
+            });
+        };
+
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.classList.remove('hidden', 'success', 'error');
+            element.classList.add(type);
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.classList.remove('hidden', 'loading', 'success', 'error');
+            status.classList.add(type);
+        }
+
+        function hideStatus() {
+            const status = document.getElementById('status');
+            status.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

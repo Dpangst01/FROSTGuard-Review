@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FROSTGuard Tech Demo</title>
+  <style>
+    :root {
+      --bg0: #070A12;
+      --bg1: #0B1022;
+      --card: rgba(255,255,255,0.06);
+      --stroke: rgba(255,255,255,0.12);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.64);
+      --cyan: #00E5FF;
+      --violet: #B07CFF;
+      --good: #21C17A;
+      --warn: #F7C948;
+      --bad: #FF5C7A;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(1100px 700px at 20% 0%, rgba(0, 229, 255, 0.18), transparent 60%),
+        radial-gradient(1000px 700px at 80% 10%, rgba(176, 124, 255, 0.16), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.6px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill {
+      border: 1px solid var(--stroke);
+      border-radius: 999px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.04);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pill strong { color: var(--text); }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 20px 40px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: 18px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 50px rgba(0,0,0,0.35);
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: linear-gradient(135deg, rgba(0,229,255,0.18), rgba(176,124,255,0.14));
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 140ms ease;
+    }
+
+    button:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.22); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    input, textarea, select {
+      width: 100%;
+      background: rgba(0,0,0,0.25);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 86px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      word-break: break-all;
+      line-height: 1.35;
+    }
+
+    .status {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.22);
+      color: var(--muted);
+    }
+
+    .good { border-color: rgba(33,193,122,0.35); color: rgba(191,255,226,0.92); }
+    .warn { border-color: rgba(247,201,72,0.35); color: rgba(255,243,201,0.92); }
+    .bad  { border-color: rgba(255,92,122,0.35); color: rgba(255,206,216,0.92); }
+
+    .participants {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .participants { grid-template-columns: 1fr; }
+    }
+
+    .participant {
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(0,0,0,0.18);
+    }
+
+    .participant h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .tag .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+    }
+
+    .tag.ready .dot { background: var(--good); }
+    .tag.busy .dot { background: var(--warn); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+    }
+
+    .badge.good { border-color: rgba(33,193,122,0.35); color: rgba(191,255,226,0.92); }
+    .badge.warn { border-color: rgba(247,201,72,0.35); color: rgba(255,243,201,0.92); }
+    .badge.bad  { border-color: rgba(255,92,122,0.35); color: rgba(255,206,216,0.92); }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>FROSTGuard Tech Demo</h1>
+      <p class="subtitle">2-of-3 Vault Setup (DKG) + Blind-Coordinator Signing (Orchard authorization only)</p>
+    </div>
+    <div class="pill">
+      <span>Coordinator</span>
+      <strong id="coord-url">http://127.0.0.1:8787</strong>
+      <span id="coord-health" class="mono">(unknown)</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>1) Start a Vault Setup session (DKG)</h2>
+      <div class="row">
+        <button id="btn-init-wasm">Load WASM</button>
+        <button id="btn-new-dkg" disabled>New DKG Session</button>
+        <span class="tag" id="tag-wasm"><span class="dot"></span><span>WASM</span></span>
+        <span class="tag" id="tag-dkg"><span class="dot"></span><span>DKG Session</span></span>
+      </div>
+      <div class="split">
+        <div>
+          <label>DKG Session ID</label>
+          <input id="dkg-session-id" class="mono" placeholder="(create a session)" readonly />
+        </div>
+        <div>
+          <label>Threshold parameters</label>
+          <div class="row">
+            <span class="mono">n=3</span>
+            <span class="mono">t=2</span>
+            <span class="mono">IDs: 1=User, 2=FROSTGuard, 3=Recovery</span>
+          </div>
+        </div>
+      </div>
+      <div class="status" id="global-status">Load the WASM module, start the coordinator service, then create a DKG session.</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>2) Participants (run DKG locally, relay via Coordinator)</h2>
+        <div class="participants">
+          <div class="participant" data-id="1">
+            <h3>User (ID 1)</h3>
+            <div class="row">
+              <button class="btn-init-keygen" disabled>Init Keygen</button>
+              <button class="btn-poll" disabled>Poll Inbox</button>
+              <span class="tag" class="mono"><span class="dot"></span><span class="mono">state</span></span>
+            </div>
+            <label>KeyPackage (hex)</label>
+            <textarea class="mono keypkg" placeholder="(will appear when DKG completes)" readonly></textarea>
+            <label>PublicKeyPackage (hex)</label>
+            <textarea class="mono pubpkg" placeholder="(will appear when DKG completes)" readonly></textarea>
+            <label>Log</label>
+            <textarea class="mono log" readonly></textarea>
+          </div>
+
+          <div class="participant" data-id="2">
+            <h3>FROSTGuard (ID 2)</h3>
+            <div class="row">
+              <button class="btn-init-keygen" disabled>Init Keygen</button>
+              <button class="btn-poll" disabled>Poll Inbox</button>
+              <span class="tag" class="mono"><span class="dot"></span><span class="mono">state</span></span>
+            </div>
+            <label>KeyPackage (hex)</label>
+            <textarea class="mono keypkg" placeholder="(will appear when DKG completes)" readonly></textarea>
+            <label>PublicKeyPackage (hex)</label>
+            <textarea class="mono pubpkg" placeholder="(will appear when DKG completes)" readonly></textarea>
+            <label>Log</label>
+            <textarea class="mono log" readonly></textarea>
+          </div>
+
+          <div class="participant" data-id="3">
+            <h3>Recovery (ID 3)</h3>
+            <div class="row">
+              <button class="btn-init-keygen" disabled>Init Keygen</button>
+              <button class="btn-poll" disabled>Poll Inbox</button>
+              <span class="tag" class="mono"><span class="dot"></span><span class="mono">state</span></span>
+            </div>
+            <label>KeyPackage (hex)</label>
+            <textarea class="mono keypkg" placeholder="(will appear when DKG completes)" readonly></textarea>
+            <label>PublicKeyPackage (hex)</label>
+            <textarea class="mono pubpkg" placeholder="(will appear when DKG completes)" readonly></textarea>
+            <label>Log</label>
+            <textarea class="mono log" readonly></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3) Minimal Orchard Signing Request (Signature Shares)</h2>
+        <div class="split">
+          <div>
+            <label>Signing session signers</label>
+            <select id="signer-set">
+              <option value="1,2">Normal: User + FROSTGuard</option>
+              <option value="1,3">Recovery: User + Recovery</option>
+              <option value="2,3">Service + Recovery (demo only)</option>
+            </select>
+          </div>
+          <div>
+            <label>Policy</label>
+            <select id="policy">
+              <option value="normal">normal</option>
+              <option value="duress">duress</option>
+              <option value="recovery_timelock">recovery_timelock</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Orchard sighash (32 bytes hex)</label>
+        <input id="sighash" class="mono" placeholder="e.g. 64 hex chars" />
+
+        <label>Randomizer (hex)</label>
+        <input id="randomizer" class="mono" placeholder="hex" />
+
+        <div class="row" style="margin-top: 10px;">
+          <button id="btn-gen-request" disabled>Generate Demo Request</button>
+          <span class="badge warn" id="sig-verify-badge">Signature: unverified</span>
+        </div>
+
+        <div class="status mono" id="blind-panel" style="margin-top: 10px;">
+          Coordinator sees: participant IDs, session IDs, commitments blobs, signature-share blobs, sighash (hash only), and randomizer. Coordinator does NOT see: recipients, amounts, notes, or any viewing key.
+        </div>
+
+        <div class="row" style="margin-top: 10px;">
+          <button id="btn-new-sign" disabled>New Signing Session</button>
+          <button id="btn-commit" disabled>Generate + Send Commitments</button>
+          <button id="btn-sign" disabled>Generate + Send SigShares</button>
+          <button id="btn-result" disabled>Fetch Result</button>
+        </div>
+
+        <label>Signing Session ID</label>
+        <input id="sign-session-id" class="mono" readonly />
+
+        <label>SigningPackage (hex) from Coordinator</label>
+        <textarea id="signing-package" class="mono" readonly></textarea>
+
+        <label>Result (t signature shares)</label>
+        <textarea id="sign-result" class="mono" readonly></textarea>
+
+        <label>Final aggregated signature (hex)</label>
+        <textarea id="final-signature" class="mono" readonly></textarea>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initFrostguardWasm } from './frostguard/web/frostguard_wasm_loader.js';
+
+    const COORD = 'http://127.0.0.1:8787';
+
+    const state = {
+      wasm: null,
+      dkgSessionId: null,
+      signSessionId: null,
+      participants: new Map(),
+      noncesBySigner: new Map(),
+    };
+
+    function el(id) { return document.getElementById(id); }
+
+    function setTag(tagEl, on) {
+      if (on) {
+        tagEl.classList.add('ready');
+        tagEl.classList.remove('busy');
+      } else {
+        tagEl.classList.remove('ready');
+        tagEl.classList.remove('busy');
+      }
+    }
+
+    function setStatus(text, kind) {
+      const s = el('global-status');
+      s.textContent = text;
+      s.classList.remove('good', 'warn', 'bad');
+      if (kind === 'good') s.classList.add('good');
+      if (kind === 'warn') s.classList.add('warn');
+      if (kind === 'bad') s.classList.add('bad');
+    }
+
+    function pLog(pid, msg) {
+      const p = state.participants.get(pid);
+      const area = p.root.querySelector('.log');
+      area.value = (area.value + msg + '\n').slice(-8000);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function setField(pid, selector, value) {
+      const p = state.participants.get(pid);
+      p.root.querySelector(selector).value = value || '';
+    }
+
+    function setParticipantState(pid, label) {
+      const p = state.participants.get(pid);
+      p.status = label;
+      const tag = p.root.querySelector('.tag');
+      tag.innerHTML = '<span class="dot"></span><span class="mono">' + label + '</span>';
+      if (label.includes('ready')) tag.classList.add('ready');
+      else tag.classList.remove('ready');
+    }
+
+    function getSignerSet() {
+      const raw = el('signer-set').value;
+      return raw.split(',').map(s => parseInt(s.trim(), 10)).filter(Boolean);
+    }
+
+    function validateHex(s) {
+      const t = (s || '').trim();
+      if (!t) return false;
+      return /^[0-9a-fA-F]+$/.test(t) && t.length % 2 === 0;
+    }
+
+    async function coordFetch(path, opts) {
+      const res = await fetch(COORD + path, {
+        ...opts,
+        headers: {
+          'content-type': 'application/json',
+          ...(opts && opts.headers ? opts.headers : {}),
+        },
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(res.status + ' ' + txt);
+      }
+      const ct = res.headers.get('content-type') || '';
+      if (ct.includes('application/json')) return await res.json();
+      return await res.text();
+    }
+
+    function bootstrapParticipants() {
+      document.querySelectorAll('.participant').forEach(root => {
+        const pid = parseInt(root.dataset.id, 10);
+        state.participants.set(pid, {
+          id: pid,
+          root,
+          lastSeq: 0,
+          keypkg: null,
+          pubpkg: null,
+          status: 'idle',
+        });
+        setParticipantState(pid, 'idle');
+
+        root.querySelector('.btn-init-keygen').addEventListener('click', async () => {
+          await initKeygen(pid);
+        });
+        root.querySelector('.btn-poll').addEventListener('click', async () => {
+          await pollInbox(pid);
+        });
+      });
+    }
+
+    async function checkCoordinator() {
+      try {
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), 1200);
+        const res = await fetch(COORD + '/v1/dkg/sessions', { method: 'OPTIONS', signal: controller.signal });
+        clearTimeout(id);
+        el('coord-health').textContent = '(online)';
+      } catch (_) {
+        el('coord-health').textContent = '(offline)';
+      }
+    }
+
+    async function loadWasm() {
+      setStatus('Loading WASM...', 'warn');
+      setTag(el('tag-wasm'), false);
+      try {
+        state.wasm = await initFrostguardWasm();
+        setTag(el('tag-wasm'), true);
+        el('btn-new-dkg').disabled = false;
+        el('btn-gen-request').disabled = false;
+        setStatus('WASM loaded. Start the coordinator service, then create a DKG session.', 'good');
+        document.querySelectorAll('.btn-init-keygen').forEach(b => (b.disabled = false));
+      } catch (e) {
+        setStatus('Failed to load WASM: ' + e.message, 'bad');
+      }
+    }
+
+    function resetVerifyUI() {
+      el('final-signature').value = '';
+      const badge = el('sig-verify-badge');
+      badge.textContent = 'Signature: unverified';
+      badge.classList.remove('good', 'bad');
+      badge.classList.add('warn');
+    }
+
+    function getAnyPublicKeyPackageHex() {
+      for (const p of state.participants.values()) {
+        if (p && p.pubpkg) return p.pubpkg;
+      }
+      return null;
+    }
+
+    async function generateDemoRequest() {
+      if (!state.wasm) {
+        setStatus('Load WASM first.', 'bad');
+        return;
+      }
+      try {
+        const r = state.wasm.generate_demo_request();
+        el('sighash').value = r.sighash_hex;
+        el('randomizer').value = r.randomizer_hex;
+        resetVerifyUI();
+        setStatus('Generated a demo sighash + randomizer.', 'good');
+      } catch (e) {
+        setStatus('Failed to generate demo request: ' + e.message, 'bad');
+      }
+    }
+
+    async function newDkgSession() {
+      setStatus('Creating DKG session...', 'warn');
+      setTag(el('tag-dkg'), false);
+      try {
+        const resp = await coordFetch('/v1/dkg/sessions', { method: 'POST', body: '{}' });
+        state.dkgSessionId = resp.session_id;
+        el('dkg-session-id').value = state.dkgSessionId;
+        setTag(el('tag-dkg'), true);
+        setStatus('DKG session created. Each participant: click Init Keygen, then Poll Inbox until all complete.', 'good');
+        document.querySelectorAll('.btn-poll').forEach(b => (b.disabled = false));
+      } catch (e) {
+        setStatus('Failed to create DKG session: ' + e.message, 'bad');
+      }
+    }
+
+    async function initKeygen(pid) {
+      if (!state.wasm) throw new Error('WASM not loaded');
+      if (!state.dkgSessionId) throw new Error('DKG session not created');
+
+      setParticipantState(pid, 'keygen');
+      pLog(pid, 'init_keygen(n=3,t=2)');
+      const r = state.wasm.init_keygen(pid, 3, 2);
+      pLog(pid, 'round1 msg_hex len=' + (r.msg_hex ? r.msg_hex.length : 0));
+
+      for (const toId of [1,2,3]) {
+        if (toId === pid) continue;
+        await coordFetch(`/v1/dkg/sessions/${state.dkgSessionId}/msg`, {
+          method: 'POST',
+          body: JSON.stringify({
+            to_id: toId,
+            from_id: pid,
+            round: 1,
+            msg_hex: r.msg_hex,
+          }),
+        });
+      }
+
+      pLog(pid, 'broadcasted round1 to other participants');
+      setParticipantState(pid, 'waiting');
+    }
+
+    async function pollInbox(pid) {
+      if (!state.wasm) throw new Error('WASM not loaded');
+      if (!state.dkgSessionId) throw new Error('DKG session not created');
+
+      const p = state.participants.get(pid);
+      setParticipantState(pid, 'polling');
+
+      const msgs = await coordFetch(`/v1/dkg/sessions/${state.dkgSessionId}/inbox?self_id=${pid}&since=${p.lastSeq}`, { method: 'GET' });
+      if (msgs.length === 0) {
+        setParticipantState(pid, p.keypkg ? 'ready' : 'waiting');
+        return;
+      }
+
+      let maxSeq = p.lastSeq;
+      for (const m of msgs) {
+        if (m.seq > maxSeq) maxSeq = m.seq;
+        pLog(pid, `inbox: from=${m.from_id} round=${m.round} seq=${m.seq}`);
+        const out = state.wasm.process_round_msg(pid, m.from_id, m.round, m.msg_hex);
+
+        if (out.outbound && out.outbound.length) {
+          for (const item of out.outbound) {
+            await coordFetch(`/v1/dkg/sessions/${state.dkgSessionId}/msg`, {
+              method: 'POST',
+              body: JSON.stringify({
+                to_id: item.to_id,
+                from_id: pid,
+                round: 2,
+                msg_hex: item.msg_hex,
+              }),
+            });
+          }
+          pLog(pid, `sent ${out.outbound.length} round2 messages`);
+        }
+
+        if (out.completed) {
+          p.keypkg = out.key_package_hex;
+          p.pubpkg = out.public_key_package_hex;
+          setField(pid, '.keypkg', p.keypkg);
+          setField(pid, '.pubpkg', p.pubpkg);
+          pLog(pid, 'DKG complete');
+          setParticipantState(pid, 'ready');
+
+          el('btn-new-sign').disabled = false;
+        }
+      }
+
+      p.lastSeq = maxSeq;
+      if (!p.keypkg) setParticipantState(pid, 'waiting');
+    }
+
+    async function newSignSession() {
+      const signers = getSignerSet();
+      const sighash = el('sighash').value.trim();
+      const randomizer = el('randomizer').value.trim();
+      const policy = el('policy').value;
+
+      if (!validateHex(sighash) || (sighash.replace(/^0x/, '').length !== 64)) {
+        setStatus('sighash must be 32 bytes hex (64 hex chars).', 'bad');
+        return;
+      }
+
+      if (!validateHex(randomizer)) {
+        setStatus('randomizer must be hex.', 'bad');
+        return;
+      }
+
+      for (const sid of signers) {
+        const p = state.participants.get(sid);
+        if (!p || !p.keypkg) {
+          setStatus(`Signer ${sid} has no KeyPackage yet. Complete DKG first.`, 'bad');
+          return;
+        }
+      }
+
+      setStatus('Creating signing session on coordinator...', 'warn');
+      try {
+        const resp = await coordFetch('/v1/sign/sessions', {
+          method: 'POST',
+          body: JSON.stringify({
+            n: 3,
+            t: 2,
+            sighash_hex: sighash,
+            randomizer_hex: randomizer,
+            policy,
+            signers,
+          }),
+        });
+        state.signSessionId = resp.session_id;
+        el('sign-session-id').value = state.signSessionId;
+        el('btn-commit').disabled = false;
+        el('btn-sign').disabled = true;
+        el('btn-result').disabled = true;
+        el('signing-package').value = '';
+        el('sign-result').value = '';
+        resetVerifyUI();
+        state.noncesBySigner.clear();
+        setStatus('Signing session created. Generate + send commitments.', 'good');
+      } catch (e) {
+        setStatus('Failed to create signing session: ' + e.message, 'bad');
+      }
+    }
+
+    async function sendCommitments() {
+      const signers = getSignerSet();
+      if (!state.signSessionId) return;
+
+      setStatus('Generating commitments (Round 1) and posting to coordinator...', 'warn');
+      try {
+        for (const sid of signers) {
+          const p = state.participants.get(sid);
+          const r = state.wasm.round1_commit(p.keypkg);
+          state.noncesBySigner.set(sid, r.nonces_hex);
+          await coordFetch(`/v1/sign/sessions/${state.signSessionId}/commitment`, {
+            method: 'POST',
+            body: JSON.stringify({
+              from_id: sid,
+              commitments_hex: r.commitments_hex,
+            }),
+          });
+          pLog(sid, 'posted commitments to coordinator');
+        }
+
+        const st = await coordFetch(`/v1/sign/sessions/${state.signSessionId}/status`, { method: 'GET' });
+        if (st.signing_package_hex) {
+          el('signing-package').value = st.signing_package_hex;
+          el('btn-sign').disabled = false;
+          setStatus('Coordinator built signing package. Generate + send sigshares.', 'good');
+        } else {
+          setStatus('Commitments posted but signing package not ready yet.', 'warn');
+        }
+      } catch (e) {
+        setStatus('Failed during commitments: ' + e.message, 'bad');
+      }
+    }
+
+    async function sendSigShares() {
+      const signers = getSignerSet();
+      const randomizer = el('randomizer').value.trim();
+      const signingPackageHex = el('signing-package').value.trim();
+      if (!state.signSessionId) return;
+      if (!signingPackageHex) {
+        setStatus('No signing package yet. Post commitments first.', 'bad');
+        return;
+      }
+
+      setStatus('Generating signature shares (Round 2) and posting to coordinator...', 'warn');
+      try {
+        for (const sid of signers) {
+          const p = state.participants.get(sid);
+          const nonces = state.noncesBySigner.get(sid);
+          if (!nonces) throw new Error('missing nonces for signer ' + sid);
+          const sigshareHex = state.wasm.sign_transaction_share(p.keypkg, nonces, signingPackageHex, randomizer);
+          await coordFetch(`/v1/sign/sessions/${state.signSessionId}/sigshare`, {
+            method: 'POST',
+            body: JSON.stringify({
+              from_id: sid,
+              sigshare_hex: sigshareHex,
+            }),
+          });
+          pLog(sid, 'posted sigshare to coordinator');
+        }
+
+        el('btn-result').disabled = false;
+        setStatus('Sigshares posted. Fetch result.', 'good');
+      } catch (e) {
+        setStatus('Failed during sigshares: ' + e.message, 'bad');
+      }
+    }
+
+    async function fetchResult() {
+      if (!state.signSessionId) return;
+      setStatus('Fetching t signature shares from coordinator...', 'warn');
+      try {
+        const res = await coordFetch(`/v1/sign/sessions/${state.signSessionId}/result`, { method: 'GET' });
+        el('sign-result').value = JSON.stringify(res, null, 2);
+
+        const signingPackageHex = el('signing-package').value.trim();
+        const publicKeyPackageHex = getAnyPublicKeyPackageHex();
+        if (!state.wasm || !state.wasm.aggregate_sigshares || !state.wasm.verify_signature) {
+          setStatus('Done. (Aggregation/verification not available; rebuild WASM if needed.)', 'warn');
+          return;
+        }
+        if (!publicKeyPackageHex) {
+          setStatus('Done. Missing PublicKeyPackage (complete DKG first).', 'warn');
+          return;
+        }
+        if (!signingPackageHex) {
+          setStatus('Done. Missing SigningPackage.', 'warn');
+          return;
+        }
+
+        const sigHex = state.wasm.aggregate_sigshares(
+          publicKeyPackageHex,
+          signingPackageHex,
+          res.randomizer_hex,
+          res.sigshares
+        );
+        el('final-signature').value = sigHex;
+
+        const ok = state.wasm.verify_signature(
+          publicKeyPackageHex,
+          res.sighash_hex,
+          res.randomizer_hex,
+          sigHex
+        );
+        const badge = el('sig-verify-badge');
+        badge.classList.remove('warn');
+        if (ok) {
+          badge.textContent = 'Signature: VALID';
+          badge.classList.remove('bad');
+          badge.classList.add('good');
+          setStatus('Done. Aggregated + verified the final signature (VALID).', 'good');
+        } else {
+          badge.textContent = 'Signature: INVALID';
+          badge.classList.remove('good');
+          badge.classList.add('bad');
+          setStatus('Aggregation complete but verification FAILED (INVALID).', 'bad');
+        }
+      } catch (e) {
+        setStatus('Result not ready: ' + e.message, 'warn');
+      }
+    }
+
+    el('coord-url').textContent = COORD;
+    bootstrapParticipants();
+    checkCoordinator();
+    setInterval(checkCoordinator, 2500);
+
+    el('btn-init-wasm').addEventListener('click', loadWasm);
+    el('btn-new-dkg').addEventListener('click', newDkgSession);
+    el('btn-new-sign').addEventListener('click', newSignSession);
+    el('btn-gen-request').addEventListener('click', generateDemoRequest);
+    el('btn-commit').addEventListener('click', sendCommitments);
+    el('btn-sign').addEventListener('click', sendSigShares);
+    el('btn-result').addEventListener('click', fetchResult);
+  </script>
+</body>
+</html>

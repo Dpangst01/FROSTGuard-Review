@@ -1,0 +1,6 @@
+# Rust build artifacts
+**/target/
+**/*.pdb
+
+# Temporary wasm-pack output
+**/target_wasm_temp/

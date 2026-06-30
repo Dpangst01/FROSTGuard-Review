@@ -1,0 +1,20 @@
+[package]
+name = "frostguard"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+serde = { version = "1.0", features = ["derive"] }
+serde-wasm-bindgen = "0.6"
+getrandom = { version = "0.2", features = ["js"] }
+curve25519-dalek = "4.1"
+sha2 = "0.10"
+subtle = "2.5"
+rand_core = "0.6"
+zeroize = { version = "1.7", features = ["zeroize_derive"] }
+hex = "0.4"
